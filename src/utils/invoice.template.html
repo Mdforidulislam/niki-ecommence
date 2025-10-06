@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>INVOICE</title>
+<style>
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 90%;
+      margin: auto;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #000;
+    }
+    .header .left {
+      width: 60%;
+    }
+    .header .right {
+      text-align: right;
+      width: 40%;
+    }
+    .header h1 {
+      color: #D7263D;
+      font-size: 32px;
+      margin: 0;
+    }
+    .header .jp {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    .header .address p {
+      margin: 0;
+    }
+    .customer {
+      margin-top: 30px;
+      margin-bottom: 20px;
+    }
+    .customer p {
+      margin: 5px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: .2px solid #000;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #F2F2F2;
+    }
+    .summary {
+      width: 35%;
+      margin-top: 20px;
+      float: right;
+    }
+    .summary p {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+    }
+    .footer {
+      clear: both;
+      font-size: 11px;
+      margin-top: 30px;
+    }
+    .stamp {
+      text-align: right;
+      margin-top: 40px;
+    }
+    .stamp p {
+      margin: 0;
+      font-size: 12px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div class="left">
+<img src="https://i.imgur.com/rZtD0JS.png" alt="logo" width="150" style="float:left; margin-right: 10px;">
+<h1>INVOICE</h1>
+<div class="jp">請求書</div>
+<div class="address">
+<p>Kanagawa Prefecture, Yokohama City, Naka Ward, Noge-Cho 3-Chome 131-1 Cosmos Sakuragicho Grand Pole 1F</p>
+<p>Tel: 045-250-3490 | Fax: 045-326-6057 | URL: https://www.shokutee.jp</p>
+<p>Registration Number: T102000101xxxx</p>
+</div>
+</div>
+<div class="right">
+<p style="font-size: 14px;">JUNE 1, 2025</p>
+<p style="font-size: 14px;">NO. 8100001</p>
+</div>
+</div>
+ 
+    <div class="customer">
+<p><strong>お客様 / CUSTOMER:</strong> 2560001</p>
+<p>To: Mr./Ms.</p>
+<p>Zip: 232-0065 | Prefecture: Kanagawa ken | Ward: Minami ku</p>
+<p>Kanagawaken Yokohama shi Minami—ku Bessho<br>Nakazato dai 42—7Nakazato Dai part1, 202</p>
+<p>Tel: _________ | Fax: _________ | Mobile: _________ | Email: _________</p>
+<p>Company Name: _________ | First Name: _________ | Last Name: _________</p>
+</div>
+ 
+    <table>
+<thead>
+<tr>
+<th>Sl</th>
+<th>Date:<br>Order ID:</th>
+<th>Product name:<br>JAN Code:</th>
+<th>Expiry Date</th>
+<th>Of Boxes</th>
+<th>Of Pieces</th>
+<th>Unit (Eg. cans)</th>
+<th>Unit Price</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody>
+        {{#each items}}
+<tr>
+<td>{{@index}}</td>
+<td>{{date}}<br>{{orderId}}</td>
+<td>{{productName}}<br>{{janCode}}</td>
+<td>{{expiry}}</td>
+<td>{{boxes}}</td>
+<td>{{pieces}}</td>
+<td>{{unit}}</td>
+<td>{{unitPrice}}</td>
+<td>{{amount}}</td>
+</tr>
+        {{/each}}
+</tbody>
+</table>
+
+<div class="summary">
+<p><strong>TOTAL UNITS:</strong> {{totalBoxes}} | {{totalPieces}}</p>
+<p><strong>Sub-total:</strong> <span>{{subtotal}}</span></p>
+<p><strong>Tax 8%:</strong> <span>{{tax}}</span></p>
+<p><strong>Discount:</strong> <span>{{discount}}</span></p>
+<p><strong>Total:</strong> <span><strong>{{total}}</strong></span></p>
+</div>
+ 
+<div class="footer">
+<p>Please make the telegraphic (wire) transfer to the company account within 3 days from the date of invoice.</p>
+<p><strong>Account Name:</strong> {{accountName}}</p>
+<p><strong>Account No:</strong> {{accountNo}}</p>
+<p><strong>Bank Name:</strong> {{bankName}}</p>
+<p><strong>Branch Name:</strong> {{branchName}}</p>
+<p><strong>Bank Address:</strong> {{bankAddress}}</p>
+<p><strong>SWIFT Code:</strong> BOTK JP JT</p>
+<p><strong>Seller:</strong> Shokutee Co., Ltd</p>
+</div>
+ 
+    <div class="stamp">
+<p><strong>COMPANY STAMP</strong></p>
+<p>ジョナ フェリックス エチェル</p>
+</div>
+</div>
+</body>
+</html>

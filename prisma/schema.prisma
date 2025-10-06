@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+  SALES
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  firstName  String
+  lastName   String?
+  email      String   @unique
+  imageUrl   String?
+  companyName String? 
+  companyRegistrationDate String?
+  companyRegistration   String?
+  customerID String?
+  Fax        String?
+  repMobile  String?
+  repTel     String?
+  RepresentativeDateofBirth String?
+  NOTES      String?
+  phone      String?
+  address    String?
+  state      String?
+  zipCode    String?
+  password   String
+  role       UserRole @default(USER)
+  userStatus Status?  @default(ACTIVE)
+
+  isEmailVerified Boolean @default(false)
+  isDeleted       Boolean @default(false)
+
+  resetToken              String?
+  resetTokenExpiry        DateTime?
+  verificationToken       String?
+  verificationTokenExpiry DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Blogs        Blogs[]
+  Review       Review[]
+  OrderDetails OrderDetails[]
+
+  @@map("users")
+}
+
+model Category {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  categoryName String
+  featured     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subCategory SubCategory[]
+
+  @@map("categories")
+}
+
+model SubCategory {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  categoryId String   @db.ObjectId
+  subName    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category Category   @relation(fields: [categoryId], references: [id])
+  Products Products[]
+
+  @@map("subcategories")
+}
+
+enum packageType {
+  PACK
+  BOX
+}
+
+model Products {
+  id            String @id @default(auto()) @map("_id") @db.ObjectId
+  subCategoryId String @db.ObjectId
+  brandId       String @db.ObjectId
+
+  name        String
+  price       Float
+  discount    Float?
+  packageType packageType
+
+  quantity         Int
+  productVolume    String
+  janCode          String
+  country          String
+  make             String
+  maxweight        String
+  netweight        String
+  stock            Int
+  totalSales       Int?
+  description      String
+  shortDescription String?
+  sku              String? @unique
+  featured         Boolean @default(false)
+
+  freeShipping Boolean?
+  garantee     Boolean?
+
+  images String[]
+  video  String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subCategory    SubCategory    @relation(fields: [subCategoryId], references: [id])
+  brand          Brand          @relation(fields: [brandId], references: [id])
+  orderDetails   OrderDetails?  @relation(fields: [orderDetailsId], references: [id])
+  Review         Review[]
+  ProductsItem   ProductsItem[]
+  orderDetailsId String?        @db.ObjectId
+
+  @@map("products")
+}
+
+model Review {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  productId String @db.ObjectId
+  userId    String @db.ObjectId
+
+  review String
+  image  String?
+  rating Int
+
+  Products Products @relation(fields: [productId], references: [id])
+  User     User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum orderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELED
+}
+
+model OrderDetails {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String      @db.ObjectId
+  shippingInfo Json
+  orderId      String      
+  name         String?
+  description  String?
+  amount       Float?
+  documentUrl  String?
+  stripePaymentIntentId  String?
+  isPaymentComplete Boolean @default(false)
+  isSendInvoice Boolean @default(false)
+  cancelOrder  Boolean     @default(false)
+  orderStatus  orderStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user         User           @relation(fields: [userId], references: [id])
+  ProductsItem ProductsItem[]
+  Products     Products[]
+  ManualTransaction ManualTransaction[]
+
+  @@map("orderDetails")
+}
+
+
+model ManualTransaction {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  orderId     String @db.ObjectId
+  amount      Float?
+  itemDiscount Json?
+  invoiceUrl  String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+ 
+  OrderDetails OrderDetails @relation(fields: [orderId], references: [id])
+
+  @@map("manualTransactions")
+}
+
+model ProductsItem {
+  id             String @id @default(auto()) @map("_id") @db.ObjectId
+  orderDetailsId String @db.ObjectId
+  productId      String? @db.ObjectId
+  quantity       Int
+  price          Float
+  amount         Float
+
+  OrderDetails OrderDetails @relation(fields: [orderDetailsId], references: [id])
+  Products     Products?     @relation(fields: [productId], references: [id])
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model Payment {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  orderId     String
+  userId      String  
+  name        String
+  amount      Float
+  description String
+  invoiceUrl  String?
+  invoiceId   String?
+  paymentIntentId  String? 
+  productsId   String?  
+  status      PaymentStatus   @default(PENDING)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactInfo {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  phone       String
+  email       String
+  orderID     String
+  description String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("contactinfos")
+}
+
+model OurPatners {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  website String
+  logo    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ourpatners")
+}
+
+model OurServices {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ourservices")
+}
+
+model Blogs {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  title       String
+  image       String?
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  User User @relation(fields: [userId], references: [id])
+
+  @@map("blogs")
+}
+
+model Brand {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  brandName String
+  imageUrl  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  Products  Products[]
+
+  @@map("ourbrands")
+}
+
+enum ContactStatus {
+  PENDING
+  APROVED
+  REJECTED
+}
+
+model Contact {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String
+  phone       String
+  description String
+  orderID     String?
+  status      ContactStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("contact")
+}
